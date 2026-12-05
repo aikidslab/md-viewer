@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src file: data: https:;" />
+  <title>MD Viewer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header id="titlebar">
+    <div class="tb-left">
+      <button id="tocBtn" class="icon-btn" title="목차 (⌘B / Ctrl+B)" aria-label="목차">
+        <svg viewBox="0 0 16 16" width="15" height="15"><path fill="currentColor" d="M2 3.5c0-.28.22-.5.5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5Zm0 4.5c0-.28.22-.5.5-.5h7a.5.5 0 0 1 0 1h-7A.5.5 0 0 1 2 8Zm.5 4a.5.5 0 0 0 0 1h9a.5.5 0 0 0 0-1h-9Z"/></svg>
+      </button>
+      <span id="fileName">MD Viewer</span>
+      <span id="saveStatus"></span>
+    </div>
+    <div class="tb-right">
+      <button id="editBtn" class="icon-btn" title="편집 모드 (⌘E / Ctrl+E)" aria-label="편집 모드" hidden>
+        <svg viewBox="0 0 16 16" width="15" height="15"><path fill="currentColor" d="M11.1 1.9a1.6 1.6 0 0 1 2.26 0l.74.74a1.6 1.6 0 0 1 0 2.26l-7.9 7.9a1 1 0 0 1-.44.26l-3.1.9a.5.5 0 0 1-.62-.62l.9-3.1a1 1 0 0 1 .25-.43l7.9-7.9Zm1.55.7a.6.6 0 0 0-.84 0l-.9.9 1.59 1.58.9-.9a.6.6 0 0 0 0-.84l-.75-.74ZM11.79 5.8 10.2 4.21l-6.3 6.3-.63 2.21 2.21-.63 6.3-6.3Z"/></svg>
+      </button>
+      <button id="openBtn" class="icon-btn" title="파일 열기 (⌘O / Ctrl+O)" aria-label="파일 열기">
+        <svg viewBox="0 0 16 16" width="15" height="15"><path fill="currentColor" d="M1.5 3A1.5 1.5 0 0 1 3 1.5h3.1c.4 0 .78.16 1.06.44l1 1c.1.1.23.16.36.16H13A1.5 1.5 0 0 1 14.5 4.6l-.02.15-1.2 7A1.5 1.5 0 0 1 11.8 13H3.5A2 2 0 0 1 1.5 11V3Zm1.28 8.9c.1.35.42.6.72.6h8.3a.5.5 0 0 0 .5-.42l1.19-7a.5.5 0 0 0-.49-.58H4.3a1.5 1.5 0 0 0-1.47 1.2L2.78 11.9ZM3 2.5a.5.5 0 0 0-.5.5v4.3l.35-1.66A2.5 2.5 0 0 1 5.3 3.5H8.2l-.75-.76a.5.5 0 0 0-.36-.14H3Z"/></svg>
+      </button>
+      <button id="exportBtn" class="icon-btn" title="웹페이지로 내보내기 (⌘E / Ctrl+E)" aria-label="웹페이지로 내보내기" hidden>
+        <svg viewBox="0 0 16 16" width="15" height="15"><path fill="currentColor" d="M8 1.5a.5.5 0 0 1 .35.15l3 3a.5.5 0 0 1-.7.7L8.5 3.21V10a.5.5 0 0 1-1 0V3.2L5.35 5.36a.5.5 0 1 1-.7-.71l3-3A.5.5 0 0 1 8 1.5ZM3 9.5a.5.5 0 0 1 .5.5v2A1.5 1.5 0 0 0 5 13.5h6a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 1 1 0v2A2.5 2.5 0 0 1 11 14.5H5A2.5 2.5 0 0 1 2.5 12v-2a.5.5 0 0 1 .5-.5Z"/></svg>
+      </button>
+      <button id="themeBtn" class="icon-btn" title="라이트/다크 전환" aria-label="테마 전환">
+        <svg viewBox="0 0 16 16" width="15" height="15"><path fill="currentColor" d="M8 1.5A6.5 6.5 0 1 0 8 14.5 6.5 6.5 0 0 0 8 1.5Zm0 1V13.5a5.5 5.5 0 0 1 0-11Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="main">
+    <nav id="toc" class="hidden" aria-label="목차">
+      <div class="toc-title">목차</div>
+      <div id="tocList"></div>
+    </nav>
+    <div id="editorPane" hidden>
+      <div id="editToolbar">
+        <button data-md="h" title="제목 (## )">H</button>
+        <button data-md="bold" title="굵게 (⌘B)"><b>B</b></button>
+        <button data-md="italic" title="기울임 (⌘I)"><i>I</i></button>
+        <button data-md="strike" title="취소선"><s>S</s></button>
+        <span class="tb-sep"></span>
+        <button data-md="ul" title="목록">•―</button>
+        <button data-md="task" title="체크박스">☑</button>
+        <button data-md="quote" title="인용">❝</button>
+        <span class="tb-sep"></span>
+        <button data-md="code" title="인라인 코드">&lt;/&gt;</button>
+        <button data-md="codeblock" title="코드 블록">```</button>
+        <button data-md="link" title="링크">🔗</button>
+        <button data-md="table" title="표">⊞</button>
+        <button data-md="hr" title="구분선">―</button>
+      </div>
+      <textarea id="editor" spellcheck="false" placeholder="마크다운을 입력하세요"></textarea>
+    </div>
+    <div id="scrollArea">
+      <div id="emptyHint"><span id="shortcutHint">md 파일을 끌어다 놓거나 ⌘O 로 여세요</span></div>
+      <article id="content" class="markdown-body" hidden></article>
+    </div>
+  </div>
+
+  <div id="findbar" hidden>
+    <input id="findInput" type="text" placeholder="찾기" spellcheck="false" />
+    <span id="findCount"></span>
+    <button id="findPrev" class="icon-btn" title="이전 (Shift+Enter)" aria-label="이전">
+      <svg viewBox="0 0 16 16" width="13" height="13"><path fill="currentColor" d="M8 5.5 3.5 10l.7.7L8 6.9l3.8 3.8.7-.7L8 5.5Z"/></svg>
+    </button>
+    <button id="findNext" class="icon-btn" title="다음 (Enter)" aria-label="다음">
+      <svg viewBox="0 0 16 16" width="13" height="13"><path fill="currentColor" d="M8 10.5 12.5 6l-.7-.7L8 9.1 4.2 5.3l-.7.7L8 10.5Z"/></svg>
+    </button>
+    <button id="findClose" class="icon-btn" title="닫기 (Esc)" aria-label="닫기">
+      <svg viewBox="0 0 16 16" width="13" height="13"><path fill="currentColor" d="m4.4 3.7 3.6 3.6 3.6-3.6.7.7L8.7 8l3.6 3.6-.7.7L8 8.7l-3.6 3.6-.7-.7L7.3 8 3.7 4.4l.7-.7Z"/></svg>
+    </button>
+  </div>
+
+  <div id="dropOverlay" hidden>
+    <div class="drop-msg">여기에 놓으면 열립니다</div>
+  </div>
+
+  <script src="vendor/marked.min.js"></script>
+  <script src="vendor/purify.min.js"></script>
+  <script src="vendor/highlight.min.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
